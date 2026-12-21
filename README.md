@@ -1,15 +1,12 @@
-# ked-progression-runtime
+# KED Progression
 
-`ked-progression-runtime`은 비주얼 노벨 진행 로직의 **판정 규칙과 상태 생명주기**를 담는 저장소다.
-엔진 참조가 없는 진행 코어(`Ked.Progression`)와 진행 저장(`Ked.Progression.Save`),
-그리고 코어만으로 챕터 하나를 끝까지 돌려 보는 최소 샘플이 들어 있다.
+Unity 6000.3 · UPM `com.ked.progression` · 0.1.0
 
-실제 게임 호스트는 `ked-presentation-runtime`이다. 그 저장소는 이 코어를 `Assets/Scripts/Ked.Progression`에 복사해 쓰고,
-Scene 실행 순서(`ProgressionHost/SceneRunner`)와 재생·저장·백로그·롤백을 호스트 쪽에서 구현한다.
+[정본 소스](https://github.com/123456789qwaszx/ked-presentation-runtime/tree/6d081bd3daf716bbb37543cdcd3c502359cd6b95/Assets/Ked.Progression)를 기준으로 공개 API, 어셈블리 이름과 Unity GUID를 유지한다. 수정은 정본에 먼저 반영하고 패키지에서 동일한 소스를 검증한다.
 
-> **2026-10-26 역반입.** `ked-presentation-runtime` 사본에서 발전한 코어를 이 저장소로 다시 가져왔다(`sync/from-presentation`).
-> 그 전 구조(코어 안의 `SceneRunner`·`SceneRunContext`, `ProgressionState`, 디버그 호스트)는 더 이상 없다. Scene 실행 순서는 이제 호스트가 `ISceneRunner`로 준다.
-> `PLAN.md`와 `ADAPTER_MAP.md`는 역반입 이전의 작업 기록이다.
+[설치 및 API 안내](Packages/com.ked.progression/README.md)
+
+Unity 프로젝트에는 별도의 샘플 호스트를 유지한다. `PLAN.md`와 `ADAPTER_MAP.md`는 초기 구조의 기록이다.
 
 ## 빠르게 보기
 
@@ -19,13 +16,12 @@ Scene 실행 순서(`ProgressionHost/SceneRunner`)와 재생·저장·백로그�
 
 샘플의 구성과 고치는 법은 [9. 샘플](#9-샘플)에 있다.
 
-```text
-Assets/Ked.Progression/      폴더 하나에 어셈블리 하나 (모듈 README.md)
-├─ Core/      Ked.Progression           진행 코어 (noEngineReferences) — 장면 실행은 Core/SceneRun/
-├─ Save/      Ked.Progression.Save      진행 저장 (noEngineReferences, Newtonsoft)
-├─ Samples/   Ked.Progression.Samples   Play하면 서는 최소 호스트
-└─ Tests/     EditMode(코어 규칙) · PlayMode(어셈블리 스모크)
-```
+| 경로 | 역할 |
+|---|---|
+| `Packages/com.ked.progression/Runtime/Core` | 진행 규칙과 상태 |
+| `Packages/com.ked.progression/Runtime/Save` | 저장과 복원 |
+| `Packages/com.ked.progression/Tests` | EditMode와 PlayMode 테스트 |
+| `Assets/Ked.Progression/Samples` | 최소 호스트와 샘플 데이터 |
 
 # 1. Progression 계층
 
@@ -846,7 +842,7 @@ IScenePersistence     Scene 경계 저장  EnterScene(chapterId, entryState) / C
 9. Episode Skip은 progression cursor를 직접 변경하지 않는다.
 10. `SceneProgress`는 순수 상태 규칙을, 호스트의 `ISceneRunner` 구현은 실행 순서를 소유한다.
 11. Scene에 밖에서 들어오는 자리는 root 하나다. 롤백과 이어하기가 돌아가는 곳이 그 root다.
-12. 자동 간선은 유일하고, 조건과 스탯 변화가 없고, 같은 Scene 안에 있다. Scene 경계는 항상 묻는 선택지다.
+12. 자동 간선은 유일하고, 조건과 스탯 변화가 없고, Scene 경계를 넘어갈 수 있다. 경계를 넘을 때는 같은 진입점 규칙을 적용한다.
 13. `SceneCommitResult.WatchedEpisodeIds`에는 `EventKey`가 있는 Episode만 오른다.
 
 11과 12는 `ChapterInvariants`가 로드 시점에 검사한다. 어기면 `ProgressionLoader.Load`가 진단과 함께 실패한다.
@@ -936,9 +932,10 @@ Tests/PlayMode   Ked.Progression.Tests.PlayMode
   ProgressionPlayModeSmokeTests   어셈블리 로드 확인
 ```
 
-저장 정책은 dotnet 하네스로 Unity 없이 검증한다(세션·확정 실패·손상 거부·콘텐츠 버전·슬롯·갈라지기·정리, 24건).
+진행 코어와 저장 정책은 .NET 8 SDK로도 검증할 수 있다.
 
 ```bash
+dotnet test tests/ProgressionCore/ProgressionCore.csproj
 dotnet run --project tests/ProgressionSave/ProgressionSave.csproj
 ```
 
