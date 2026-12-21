@@ -2,7 +2,7 @@
 
 Unity 6000.3 · UPM `com.ked.progression` · 0.1.0
 
-[정본 소스](https://github.com/123456789qwaszx/ked-presentation-runtime/tree/6d081bd3daf716bbb37543cdcd3c502359cd6b95/Assets/Ked.Progression)를 기준으로 공개 API, 어셈블리 이름과 Unity GUID를 유지한다. 수정은 정본에 먼저 반영하고 패키지에서 동일한 소스를 검증한다.
+[최초 동기화 기준](https://github.com/123456789qwaszx/ked-presentation-runtime/tree/6d081bd3daf716bbb37543cdcd3c502359cd6b95/Assets/Ked.Progression)를 기준으로 공개 API, 어셈블리 이름과 Unity GUID를 유지한다. 이 패키지의 원본은 이 저장소의 `Assets/Ked.Progression`다. `ked-presentation-runtime`에서 로컬 패키지로 열어 수정한 파일도 이 저장소에 커밋한다.
 
 이 프로젝트는 `Assets/Ked.Progression`의 코드를 직접 컴파일한다. 다른 프로젝트에서 UPM으로 설치할 때는 이 폴더가 패키지 루트다.
 

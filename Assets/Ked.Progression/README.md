@@ -2,7 +2,7 @@
 
 Unity 6000.3 · UPM `com.ked.progression` · 0.1.0
 
-[정본 소스](https://github.com/123456789qwaszx/ked-presentation-runtime/tree/6d081bd3daf716bbb37543cdcd3c502359cd6b95/Assets/Ked.Progression)를 기준으로 공개 API, 어셈블리 이름과 Unity GUID를 유지한다. 수정은 정본에 먼저 반영하고 패키지에서 동일한 소스를 검증한다.
+[최초 동기화 기준](https://github.com/123456789qwaszx/ked-presentation-runtime/tree/6d081bd3daf716bbb37543cdcd3c502359cd6b95/Assets/Ked.Progression)를 기준으로 공개 API, 어셈블리 이름과 Unity GUID를 유지한다. 이 패키지의 원본은 이 저장소의 `Assets/Ked.Progression`다. `ked-presentation-runtime`에서 로컬 패키지로 열어 수정한 파일도 이 저장소에 커밋한다.
 
 ## 설치
 
@@ -14,7 +14,7 @@ Unity 6000.3 · UPM `com.ked.progression` · 0.1.0
 - **Install package from git URL** 메뉴에 아래 주소를 입력한다.
 
 ```text
-https://github.com/123456789qwaszx/ked-progression-runtime.git?path=/Assets/Ked.Progression#sync/presentation-6d081bd
+https://github.com/123456789qwaszx/ked-progression-runtime.git?path=/Assets/Ked.Progression#main
 ```
 
 배포용 프로젝트에서는 `#` 뒤에 이 패키지 저장소의 40자리 커밋 SHA를 넣어 버전을 고정한다.

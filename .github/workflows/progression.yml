@@ -1,0 +1,27 @@
+name: Progression
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    paths:
+      - 'Assets/Ked.Progression/**'
+      - 'tests/**'
+      - '.github/workflows/progression.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  progression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Test progression core
+        run: dotnet test tests/ProgressionCore/ProgressionCore.csproj --configuration Release
+      - name: Test save and restore
+        run: dotnet run --project tests/ProgressionSave/ProgressionSave.csproj --configuration Release
