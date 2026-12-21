@@ -4,7 +4,9 @@ Unity 6000.3 · UPM `com.ked.progression` · 0.1.0
 
 [정본 소스](https://github.com/123456789qwaszx/ked-presentation-runtime/tree/6d081bd3daf716bbb37543cdcd3c502359cd6b95/Assets/Ked.Progression)를 기준으로 공개 API, 어셈블리 이름과 Unity GUID를 유지한다. 수정은 정본에 먼저 반영하고 패키지에서 동일한 소스를 검증한다.
 
-[설치 및 API 안내](Packages/com.ked.progression/README.md)
+이 프로젝트는 `Assets/Ked.Progression`의 코드를 직접 컴파일한다. 다른 프로젝트에서 UPM으로 설치할 때는 이 폴더가 패키지 루트다.
+
+[설치 및 API 안내](Assets/Ked.Progression/README.md)
 
 Unity 프로젝트에는 별도의 샘플 호스트를 유지한다. `PLAN.md`와 `ADAPTER_MAP.md`는 초기 구조의 기록이다.
 
@@ -18,10 +20,10 @@ Unity 프로젝트에는 별도의 샘플 호스트를 유지한다. `PLAN.md`�
 
 | 경로 | 역할 |
 |---|---|
-| `Packages/com.ked.progression/Runtime/Core` | 진행 규칙과 상태 |
-| `Packages/com.ked.progression/Runtime/Save` | 저장과 복원 |
-| `Packages/com.ked.progression/Tests` | EditMode와 PlayMode 테스트 |
-| `Assets/Ked.Progression/Samples` | 최소 호스트와 샘플 데이터 |
+| `Assets/Ked.Progression/Runtime/Core` | 진행 규칙과 상태 |
+| `Assets/Ked.Progression/Runtime/Save` | 저장과 복원 |
+| `Assets/Ked.Progression/Tests` | EditMode와 PlayMode 테스트 |
+| `Assets/Samples/Progression` | 최소 호스트와 샘플 데이터 |
 
 # 1. Progression 계층
 
@@ -673,7 +675,7 @@ Scene Enter                  (호스트 준비: 재생 정리, 백로그 경계,
 
 | 구현 | 위치 | 범위 |
 | --- | --- | --- |
-| `SampleSceneRunner` | 이 저장소 `Assets/Ked.Progression/Samples` | 재생·선택·commit, Scene 경계 저장, 복원 시작(루트부터 표적 줄까지 빨리 감기). 장면 안 리플레이(롤백)는 없다. |
+| `SampleSceneRunner` | 이 저장소 `Assets/Samples/Progression` | 재생·선택·commit, Scene 경계 저장, 복원 시작(루트부터 표적 줄까지 빨리 감기). 장면 안 리플레이(롤백)는 없다. |
 | `SceneRunner` | `ked-presentation-runtime` `Assets/Scripts/ProgressionHost/SceneRunner.cs` | Yarn 재생, 롤백/백로그 점프 리플레이, 로드 시 기록된 선택 소비(seek), Scene 경계 저장, 백로그 경계 |
 
 ## Replay
@@ -763,7 +765,7 @@ IScenePersistence     Scene 경계 저장  EnterScene(chapterId, entryState) / C
 
 # 9. 샘플
 
-`Assets/Ked.Progression/Samples`(어셈블리 `Ked.Progression.Samples`)는 진행 코어와 진행 저장만으로 챕터 하나를 돌려 보는 작은 호스트다.
+`Assets/Samples/Progression`(어셈블리 `Ked.Progression.Samples`)는 진행 코어와 진행 저장만으로 챕터 하나를 돌려 보는 작은 호스트다.
 `RuntimeInitializeOnLoadMethod`로 Play 시작 때 스스로 설치된다.
 저장 파일은 `Application.persistentDataPath/ked-progression-sample/`에 쌓인다(진행 기록 첫 줄에 경로가 찍힌다).
 
@@ -921,14 +923,14 @@ JSON은 Newtonsoft(`com.unity.nuget.newtonsoft-json`)로 쓴다. 코어 `Ked.Pro
 Unity Test Runner에서 실행한다.
 
 ```text
-Tests/EditMode   Ked.Progression.Tests.EditMode
+Tests/Editor   Ked.Progression.Tests.EditMode
   AutoEdgeTests              자동 간선 규칙
   SceneBoundaryTests         Scene 경계와 착지점 규칙
   SceneProgressTests         pending·롤백·리플레이·경로 복원·commit
   ProgressionStateFoldTests  선택 적용과 스탯 범위
   ScenePendingHistoryTests   (현재 주석 처리됨)
 
-Tests/PlayMode   Ked.Progression.Tests.PlayMode
+Tests/Runtime   Ked.Progression.Tests.PlayMode
   ProgressionPlayModeSmokeTests   어셈블리 로드 확인
 ```
 

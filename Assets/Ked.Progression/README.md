@@ -6,15 +6,19 @@ Unity 6000.3 · UPM `com.ked.progression` · 0.1.0
 
 ## 설치
 
-이 저장소를 Unity로 열면 `Packages/com.ked.progression`을 내장 패키지로 인식한다.
-다른 프로젝트에서는 Package Manager의 **Install package from disk**로 이 폴더의 `package.json`을 선택하거나 아래 주소를 **Install package from git URL**에 넣는다.
+개발할 때는 저장소 루트를 Unity로 연다. 소스는 `Assets/Ked.Progression/Runtime`에 있고, 예제는 패키지 바깥의 `Assets/Samples/Progression`에 있다. 이 프로젝트에 같은 패키지를 다시 설치하면 어셈블리와 GUID가 중복된다.
+
+다른 프로젝트에서는 Package Manager에서 다음 중 하나를 선택한다.
+
+- **Install package from disk** 메뉴에서 이 저장소의 `Assets/Ked.Progression/package.json`을 선택한다.
+- **Install package from git URL** 메뉴에 아래 주소를 입력한다.
 
 ```text
-https://github.com/123456789qwaszx/ked-progression-runtime.git?path=/Packages/com.ked.progression#sync/presentation-6d081bd
+https://github.com/123456789qwaszx/ked-progression-runtime.git?path=/Assets/Ked.Progression#sync/presentation-6d081bd
 ```
 
 배포용 프로젝트에서는 `#` 뒤에 이 패키지 저장소의 40자리 커밋 SHA를 넣어 버전을 고정한다.
-기존 `Assets/Ked.Progression`의 런타임 소스와 패키지를 동시에 넣으면 같은 어셈블리와 GUID가 중복된다. 교체 전 프로젝트를 백업하고 샘플과 사용자 파일은 유지한다.
+기존 Git 참조에 `?path=/Packages/com.ked.progression`가 있다면 새 커밋으로 업데이트할 때 `?path=/Assets/Ked.Progression`로 함께 변경한다.
 
 ## 사용
 
@@ -25,4 +29,4 @@ https://github.com/123456789qwaszx/ked-progression-runtime.git?path=/Packages/co
 
 ## 검증
 
-Unity Test Framework가 있는 프로젝트에서 Test Runner의 EditMode 테스트를 실행한다. Git 또는 tarball로 설치했다면 프로젝트 `Packages/manifest.json`의 `testables` 배열에 `com.ked.progression`을 추가한다.
+개발 프로젝트에서는 Unity Test Runner로 `Tests/Editor`의 EditMode 테스트를 실행한다. `Tests/Runtime`의 어셈블리 확인 테스트는 PlayMode에서 실행한다. 다른 프로젝트에 Git으로 설치한 후 테스트를 실행하려면 Unity Test Framework를 설치하고 프로젝트 `Packages/manifest.json`의 `testables` 배열에 `com.ked.progression` 항목을 추가한다.

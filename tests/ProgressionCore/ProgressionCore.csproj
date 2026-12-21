@@ -13,7 +13,7 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="../../Packages/com.ked.progression/Runtime/Core/**/*.cs" />
-    <Compile Include="../../Packages/com.ked.progression/Tests/EditMode/**/*.cs" />
+    <Compile Include="../../Assets/Ked.Progression/Runtime/Core/**/*.cs" />
+    <Compile Include="../../Assets/Ked.Progression/Tests/Editor/**/*.cs" />
   </ItemGroup>
 </Project>
