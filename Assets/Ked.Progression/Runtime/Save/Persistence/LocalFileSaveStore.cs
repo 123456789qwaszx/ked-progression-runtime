@@ -11,6 +11,8 @@ namespace Ked.Progression.Save
         private sealed class ActiveFile
         {
             public string ActiveId;
+            public string PreviousId;
+            public bool PreserveOrphans;
         }
 
         private readonly string _directory;
@@ -40,6 +42,33 @@ namespace Ked.Progression.Save
 
         public void Initialize() { }
 
+        // 한 작품의 모든 쓰기(정리 및 슬롯 포함)를 플레이어 수명 동안 한 곳에서만 한다.
+        public static IDisposable AcquireWriter(string directory)
+        {
+            Directory.CreateDirectory(directory);
+            return new FileStream(Path.Combine(directory, "writer.lock"),
+                FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        }
+
+        public string PreviousId => ReadActive().PreviousId;
+
+        // 목록 교체가 성공한 경우만 복구 사본을 갱신한다. 보조 사본의 실패로 성공한 전환을 뒤집지 않는다.
+        private void Mirror(string path, object index)
+        {
+            try { Write(path + ".bak", index); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+
+        public bool TryRecoverActive()
+        {
+            var backup = Read<ActiveFile>(ActivePath + ".bak");
+            if (backup == null || Open(backup.ActiveId) == null) return false;
+            backup.PreserveOrphans = true;
+            Write(ActivePath, backup);
+            return true;
+        }
+
         public PlaythroughSession Open(string id)
         {
             if (string.IsNullOrEmpty(id)) return null;
@@ -68,9 +97,26 @@ namespace Ked.Progression.Save
         public void SetActive(string id)
         {
             if (Open(id) == null) throw new InvalidOperationException("파일이 없는 회차는 active로 지정할 수 없다.");
-            ActiveFile active = ReadActive();
+            ActiveFile active;
+            try { active = ReadActive(); }
+            catch (Newtonsoft.Json.JsonException)
+            {
+                File.Copy(ActivePath, ActivePath + "." + SaveStamp.NewId() + ".damaged");
+                active = new ActiveFile { PreserveOrphans = true };
+            }
+            if (active.ActiveId == id) return;
+            if (string.IsNullOrEmpty(active.ActiveId))
+                active.PreserveOrphans |= File.Exists(ActivePath) || File.Exists(ActivePath + ".bak") ||
+                    ListPlaythroughIds().Any(other => other != id);
+            else
+            {
+                active.PreviousId = active.ActiveId;
+                try { active.PreserveOrphans |= !File.Exists(PathOf(active.ActiveId)); }
+                catch (ArgumentException) { active.PreserveOrphans = true; }
+            }
             active.ActiveId = id;
             Write(ActivePath, active);
+            Mirror(ActivePath, active);
         }
 
         public PlaythroughSave LoadActive() => LoadPlaythrough(ActiveId);

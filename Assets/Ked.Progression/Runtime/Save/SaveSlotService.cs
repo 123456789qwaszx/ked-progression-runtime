@@ -114,7 +114,8 @@ namespace Ked.Progression.Save
             var entry = new SaveSlotEntry
             {
                 Id = slotId,
-                Label = string.IsNullOrEmpty(label) ? preview : label,
+                Label = string.IsNullOrEmpty(label) || (previous != null && label == previous.Preview)
+                    ? preview : label,
                 Preview = preview,
                 ChapterId = checkpoint.ChapterId,
                 SavedAtUtc = SaveStamp.NowUtc(),

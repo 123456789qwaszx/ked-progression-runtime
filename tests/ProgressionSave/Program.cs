@@ -570,10 +570,52 @@ internal static class Program
 
             #endregion
 
+            Test("목록을 잃어도 정리로 본문을 잃지 않고 사본으로 복구한다", () =>
+            {
+                string dir = Dir();
+                var store = new LocalFileSaveStore(dir);
+                store.Create(Save("A")); store.SetActive("A");
+                store.WriteSaveSlot(SlotEntry("slot"), SlotData("slot"));
+                File.Delete(Path.Combine(dir, "save-slots.json"));
+                store.CollectUnusedPlaythroughs();
+                Check(store.LoadSaveSlot("slot") != null, "슬롯 복구 실패");
+                File.Delete(Path.Combine(dir, "active.json"));
+                store = new LocalFileSaveStore(dir);
+                new LocalSaveMaintenance(store).Tick(0);
+                Check(store.ListPlaythroughIds().Single() == "A", "원본 삭제");
+                Check(store.TryRecoverActive() && store.ActiveId == "A", "회차 복구 실패");
+            });
+
+            Test("복구 사본 없는 구버전에서 새 회차를 시작해도 원본을 보존한다", () =>
+            {
+                string dir = Dir();
+                var store = new LocalFileSaveStore(dir);
+                store.Create(Save("A"));
+                store.Create(Save("B")); store.SetActive("B");
+                store.Create(Save("C")); store.SetActive("C");
+                new LocalFileSaveStore(dir).CollectUnusedPlaythroughs();
+                Check(store.ListPlaythroughIds().Count == 3, "구버전 기록 삭제");
+            });
+
+            Test("같은 경로의 잠금과 오래된 세션을 검사하고 직전 회차를 보존한다", () =>
+            {
+                string dir = Dir();
+                using (LocalFileSaveStore.AcquireWriter(dir))
+                    Throws<IOException>(() => LocalFileSaveStore.AcquireWriter(dir).Dispose());
+                using var lease = LocalFileSaveStore.AcquireWriter(dir);
+                var a = new LocalFileSaveStore(dir);
+                a.Create(Save("A")); a.SetActive("A");
+                var b = new LocalFileSaveStore(dir).Open("A");
+                a.Open("A").Commit(Save("A",2));
+                Throws<IOException>(() => b.Commit(Save("A",3)));
+                a.Create(Save("B")); a.SetActive("B"); a.CollectUnusedPlaythroughs();
+                Check(a.PreviousId == "A" && a.LoadPlaythrough("A").CurrentEpisodeId == "scene2", "직전 회차 소실");
+            });
+
             Test("정리는 active 자동 저장만 남긴다 — 슬롯은 독립이다", () =>
             {
                 var store = new LocalFileSaveStore(Dir());
-                store.Create(Save("active")); store.Create(Save("source")); store.SetActive("active");
+                store.Create(Save("active")); store.SetActive("active"); store.Create(Save("source"));
                 store.WriteSaveSlot(SlotEntry("slot"), SlotData("slot"));
                 Check(store.CollectUnusedPlaythroughs() == 1 && store.LoadPlaythrough("source") == null, "옛 자동 저장이 남았다");
                 Check(store.LoadActive() != null && store.LoadSaveSlot("slot") != null, "살아 있는 데이터가 지워졌다");

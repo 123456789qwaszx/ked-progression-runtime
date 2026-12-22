@@ -11,6 +11,7 @@ namespace Ked.Progression.Save
         private readonly Action<string, string> _write;
         private PlaythroughFile _file;
         private bool _closed;
+        private string _diskText;
         internal void Close() { lock (_gate) _closed = true; }
         public string Id { get; }
 
@@ -19,6 +20,7 @@ namespace Ked.Progression.Save
             Id = id;
             _path = path;
             _file = file;
+            _diskText = AtomicFile.ReadAllTextOrNull(path);
             _write = write;
         }
 
@@ -33,7 +35,12 @@ namespace Ked.Progression.Save
 
                 PlaythroughFile next = Copy(_file);
                 change(next);
-                _write(_path, SaveJson.SerializePretty(next));
+                // 기존 편집기·라이브러리 호출자가 수명 잠금을 사용하지 않은 경우에도 오래된 사본으로 덮지 않는다.
+                if (_diskText != AtomicFile.ReadAllTextOrNull(_path))
+                    throw new System.IO.IOException("다른 세션에서 저장 기록이 변경되었습니다.");
+                string text = SaveJson.SerializePretty(next);
+                _write(_path, text);
+                _diskText = text;
                 _file = next;
             }
         }

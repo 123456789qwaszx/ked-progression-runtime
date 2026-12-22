@@ -15,14 +15,22 @@ namespace Ked.Progression.Save
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path));
 
-            string tmp = path + ".tmp";
-
-            File.WriteAllText(tmp, contents, Utf8NoBom);
-
-            if (File.Exists(path))
-                File.Replace(tmp, path, null);
-            else
-                File.Move(tmp, path);
+            string tmp = path + "." + System.Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                using (var stream = new FileStream(tmp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                {
+                    byte[] bytes = Utf8NoBom.GetBytes(contents);
+                    stream.Write(bytes, 0, bytes.Length);
+                    stream.Flush(true);
+                }
+                if (File.Exists(path)) File.Replace(tmp, path, null);
+                else File.Move(tmp, path);
+            }
+            finally
+            {
+                if (File.Exists(tmp)) File.Delete(tmp);
+            }
         }
 
         public static string ReadAllTextOrNull(string path) =>

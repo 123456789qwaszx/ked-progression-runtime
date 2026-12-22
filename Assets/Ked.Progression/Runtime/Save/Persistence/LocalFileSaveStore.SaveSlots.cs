@@ -17,9 +17,27 @@ namespace Ked.Progression.Save
 
         public SaveSlotIndexFile LoadSaveSlotIndex()
         {
-            SaveSlotIndexFile index =
-                Read<SaveSlotIndexFile>(SaveSlotIndexPath)
-                ?? new SaveSlotIndexFile { FormatVersion = SaveFormat.SaveSlotVersion };
+            SaveSlotIndexFile index;
+            try { index = Read<SaveSlotIndexFile>(SaveSlotIndexPath); }
+            catch (Newtonsoft.Json.JsonException) { index = null; }
+            if (index == null)
+            {
+                index = Read<SaveSlotIndexFile>(SaveSlotIndexPath + ".bak");
+                if (index == null)
+                {
+                    if (File.Exists(SaveSlotIndexPath) || (Directory.Exists(SaveSlotDirectory) &&
+                        Directory.EnumerateFiles(SaveSlotDirectory, "*.json").Any()))
+                        throw new InvalidDataException("저장 목록을 찾을 수 없어 원본을 보존했습니다.");
+                    return new SaveSlotIndexFile { FormatVersion = SaveFormat.SaveSlotVersion };
+                }
+                SaveDataValidator.ValidateSlotIndex(index);
+                foreach (var slot in index.Slots)
+                {
+                    var body = Read<SaveSlotFile>(SaveSlotPath(slot.DataKey));
+                    SaveDataValidator.ValidateSlot(body, slot.Id);
+                    SaveDataValidator.ValidateSlotLink(slot, body.Data);
+                }
+            }
 
             SaveDataValidator.ValidateSlotIndex(index);
             return index;
@@ -61,6 +79,7 @@ namespace Ked.Progression.Save
 
             Write(SaveSlotPath(nextEntry.DataKey), body);
             Write(SaveSlotIndexPath, index);
+            Mirror(SaveSlotIndexPath, index);
             entry.DataKey = nextEntry.DataKey;
             CollectSaveSlotFiles();
         }
@@ -70,16 +89,18 @@ namespace Ked.Progression.Save
             SaveSlotIndexFile next = PlaythroughSession.Copy(index);
             SaveDataValidator.ValidateSlotIndex(next);
             Write(SaveSlotIndexPath, next);
+            Mirror(SaveSlotIndexPath, next);
             CollectSaveSlotFiles();
         }
 
         private void CollectSaveSlotFiles()
         {
-            if (!Directory.Exists(SaveSlotDirectory)) return;
-
-            var live = LoadSaveSlotIndex().Slots
-                .Select(slot => slot.DataKey)
-                .ToHashSet(StringComparer.Ordinal);
+            if (!Directory.Exists(SaveSlotDirectory) || !File.Exists(SaveSlotIndexPath)) return;
+            var index = Read<SaveSlotIndexFile>(SaveSlotIndexPath);
+            if (index == null) return;
+            SaveDataValidator.ValidateSlotIndex(index);
+            var live = index.Slots.Select(slot => slot.DataKey).ToHashSet(StringComparer.Ordinal);
+            if (live.Any(key => !File.Exists(SaveSlotPath(key)))) return;
 
             foreach (string path in Directory.GetFiles(SaveSlotDirectory, "*.json"))
             {

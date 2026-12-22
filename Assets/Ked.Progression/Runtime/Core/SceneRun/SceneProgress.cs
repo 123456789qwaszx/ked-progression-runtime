@@ -85,6 +85,9 @@ namespace Ked.Progression
                 ScenePathStep step = path[i];
 
                 EpisodeNode episode = GetEpisode(cursor);
+                if (step.FromEpisodeId != cursor || step.OptionIndex < 0 || step.OptionIndex >= episode.NextOptions.Count ||
+                    !Definition.IsSameScene(RootEpisodeId, cursor))
+                    throw new System.IO.InvalidDataException("현재 장면과 저장된 선택 경로가 맞지 않습니다.");
                 EpisodeOption option = episode.NextOptions[step.OptionIndex];
 
                 _pendingHistory.RestoreChoice(
